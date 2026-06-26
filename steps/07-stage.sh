@@ -1,6 +1,7 @@
 #!/bin/bash -eux
 
 IS_DEBUG=${PDFium_IS_DEBUG:-false}
+BUILD_MODE=${PDFium_BUILD_MODE:-}
 OS=${PDFium_TARGET_OS:?}
 VERSION=${PDFium_VERSION:-}
 PATCHES="$PWD/patches"
@@ -16,6 +17,14 @@ STAGING_LIB="$STAGING/lib"
 mkdir -p "$STAGING"
 rm -rf "$STAGING"/*
 mkdir -p "$STAGING_LIB"
+
+# Keep the unstripped library (full debug symbols) for debug and
+# relwithdebinfo builds. Fall back to IS_DEBUG when BUILD_MODE is unset.
+WANT_SYMBOLS=false
+case "$BUILD_MODE" in
+  debug|relwithdebinfo) WANT_SYMBOLS=true ;;
+  "") [ "$IS_DEBUG" == "true" ] && WANT_SYMBOLS=true ;;
+esac
 
 case "$BUILD_TYPE" in
   shared)
@@ -42,7 +51,7 @@ rm -f "$STAGING/include/PRESUBMIT.py"
 case "$OS-$BUILD_TYPE" in
   android-shared|linux-shared)
     mv "$BUILD/libpdfium.so" "$STAGING_LIB"
-    if [ "$IS_DEBUG" == "true" ] && [ -f "$BUILD/lib.unstripped/libpdfium.so" ]; then
+    if [ "$WANT_SYMBOLS" == "true" ] && [ -f "$BUILD/lib.unstripped/libpdfium.so" ]; then
       cp "$BUILD/lib.unstripped/libpdfium.so" "$STAGING_LIB/libpdfium.so.debug"
     fi
     ;;

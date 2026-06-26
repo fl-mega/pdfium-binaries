@@ -7,12 +7,15 @@ TARGET_CPU=${PDFium_TARGET_CPU:?}
 TARGET_ENVIRONMENT=${PDFium_TARGET_ENVIRONMENT:-}
 ENABLE_V8=${PDFium_ENABLE_V8:-false}
 IS_DEBUG=${PDFium_IS_DEBUG:-false}
+BUILD_MODE=${PDFium_BUILD_MODE:-}
 BUILD_TYPE=${PDFium_BUILD_TYPE:-shared}
 
 mkdir -p "$BUILD"
 
 (
   echo "is_debug = $IS_DEBUG"
+  # RelWithDebInfo: optimized build that still carries full debug symbols
+  [ "$BUILD_MODE" == "relwithdebinfo" ] && echo "symbol_level = 2"
   echo "pdf_is_standalone = true"
   echo "pdf_use_partition_alloc = false"
   echo "target_cpu = \"$TARGET_CPU\""

@@ -23,6 +23,11 @@ on:
         type: boolean
         required: false
         default: false
+      build_type:
+        description: Build type (debug|release|relwithdebinfo); overrides is_debug when set
+        type: string
+        required: false
+        default: ''
       target_os:
         description: Target OS (android|emscripten|ios|linux|mac|win)
         type: string
@@ -70,12 +75,23 @@ jobs:
         id: init
         shell: bash
         run: |
+          # Resolve the build mode (debug|release|relwithdebinfo).
+          # Falls back to is_debug for callers that don't pass build_type.
+          MODE="${{ inputs.build_type }}"
+          if [ -z "$MODE" ]; then
+            [ "${{ inputs.is_debug }}" == "true" ] && MODE="debug" || MODE="release"
+          fi
+          [ "$MODE" == "debug" ] && IS_DEBUG="true" || IS_DEBUG="false"
+          echo "PDFium_BUILD_MODE=$MODE" >> $GITHUB_ENV
+          echo "PDFium_IS_DEBUG=$IS_DEBUG" >> $GITHUB_ENV
+
           ARTIFACT="pdfium"
           [ "$PDFium_ENABLE_V8" == "true" ] && ARTIFACT="$ARTIFACT-v8"
           [ "$PDFium_TARGET_OS" != "emscripten" ] && ARTIFACT="$ARTIFACT-$PDFium_TARGET_OS"
           [ "$PDFium_TARGET_ENVIRONMENT" != "" ] && ARTIFACT="$ARTIFACT-$PDFium_TARGET_ENVIRONMENT"
           ARTIFACT="$ARTIFACT-$PDFium_TARGET_CPU"
-          [ "${{inputs.is_debug}}" == "true" ] && ARTIFACT="$ARTIFACT-debug"
+          [ "$MODE" == "debug" ] && ARTIFACT="$ARTIFACT-debug"
+          [ "$MODE" == "relwithdebinfo" ] && ARTIFACT="$ARTIFACT-relwithdebinfo"
           echo "artifact=$ARTIFACT" >> $GITHUB_OUTPUT
       - name: Checkout this repo
         uses: actions/checkout@v6

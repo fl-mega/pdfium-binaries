@@ -15,11 +15,14 @@ on:
         description: PDFium version
         required: false
         default: ""
-      is_debug:
-        description: Is debug
-        type: boolean
-        required: false
-        default: false
+      build_type:
+        description: Build type
+        type: choice
+        options:
+          - release
+          - debug
+          - relwithdebinfo
+        default: release
       release:
         description: Publish GitHub release
         type: boolean
@@ -33,7 +36,7 @@ jobs:
     with:
       branch: ${{ github.event.inputs.branch }}
       version: ${{ github.event.inputs.version }}
-      is_debug: ${{ github.event.inputs.is_debug == 'true' }}
+      build_type: ${{ github.event.inputs.build_type }}
       target_os: android
       target_cpu: arm
       enable_v8: false
@@ -44,7 +47,7 @@ jobs:
     with:
       branch: ${{ github.event.inputs.branch }}
       version: ${{ github.event.inputs.version }}
-      is_debug: ${{ github.event.inputs.is_debug == 'true' }}
+      build_type: ${{ github.event.inputs.build_type }}
       target_os: android
       target_cpu: arm64
       enable_v8: false
@@ -55,7 +58,7 @@ jobs:
     with:
       branch: ${{ github.event.inputs.branch }}
       version: ${{ github.event.inputs.version }}
-      is_debug: ${{ github.event.inputs.is_debug == 'true' }}
+      build_type: ${{ github.event.inputs.build_type }}
       target_os: android
       target_cpu: x64
       enable_v8: false
@@ -66,7 +69,7 @@ jobs:
     with:
       branch: ${{ github.event.inputs.branch }}
       version: ${{ github.event.inputs.version }}
-      is_debug: ${{ github.event.inputs.is_debug == 'true' }}
+      build_type: ${{ github.event.inputs.build_type }}
       target_os: android
       target_cpu: x86
       enable_v8: false
