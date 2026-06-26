@@ -42,6 +42,9 @@ rm -f "$STAGING/include/PRESUBMIT.py"
 case "$OS-$BUILD_TYPE" in
   android-shared|linux-shared)
     mv "$BUILD/libpdfium.so" "$STAGING_LIB"
+    if [ "$IS_DEBUG" == "true" ] && [ -f "$BUILD/lib.unstripped/libpdfium.so" ]; then
+      cp "$BUILD/lib.unstripped/libpdfium.so" "$STAGING_LIB/libpdfium.so.debug"
+    fi
     ;;
 
   android-static|linux-static|mac-static|ios-static)
